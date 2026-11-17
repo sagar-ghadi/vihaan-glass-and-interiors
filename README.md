@@ -32,7 +32,7 @@ Run either side independently with `npm run dev --workspace frontend` or `npm ru
 
 ## Contact API
 
-`POST /api/forms` accepts JSON with `name`, `email`, `phone`, `service`, and `message`. The API validates the fields and saves each valid enquiry to the `FormSubmission` collection. `GET /api/health` is a simple API health check.
+`POST /api/forms` accepts JSON with `name`, `email`, `phone`, `service`, and `message`. The API validates the fields, rejects dictionary-listed profanity in the project description, and saves each valid enquiry to the `FormSubmission` collection. `GET /api/health` is a simple API health check.
 
 Interactive Swagger documentation is available at `http://localhost:5001/api-docs/` while the backend is running. The raw OpenAPI JSON is at `http://localhost:5001/api-docs/openapi.json`; its source is maintained in `backend/docs/openapi.ts`.
 

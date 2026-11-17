@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express'
+import leoProfanity from 'leo-profanity'
 import { Form } from '../models/Form.js'
 
 const allowedServices = new Set([
@@ -38,6 +39,10 @@ export async function createFormSubmission(req: Request, res: Response): Promise
   }
   if (!message || message.length > 2000) {
     res.status(400).json({ message: 'Add a short project description (up to 2,000 characters).' })
+    return
+  }
+  if (leoProfanity.check(message)) {
+    res.status(400).json({ message: 'Please remove abusive or inappropriate language from your project description.' })
     return
   }
 
