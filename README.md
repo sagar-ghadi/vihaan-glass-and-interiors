@@ -34,6 +34,8 @@ Run either side independently with `npm run dev --workspace frontend` or `npm ru
 
 `POST /api/forms` accepts JSON with `name`, `email`, `phone`, `service`, and `message`. The API validates the fields and saves each valid enquiry to the `FormSubmission` collection. `GET /api/health` is a simple API health check.
 
+Interactive Swagger documentation is available at `http://localhost:5001/api-docs/` while the backend is running. The raw OpenAPI JSON is at `http://localhost:5001/api-docs/openapi.json`; its source is maintained in `backend/docs/openapi.ts`.
+
 The frontend uses `http://localhost:5001/api` by default. To change it, set `VITE_API_URL` in `frontend/.env.local` (include the `/api` path). Set `FRONTEND_URL` in `backend/.env` to the allowed frontend origin; multiple comma-separated origins are supported.
 
 ## Production build

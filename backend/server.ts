@@ -1,7 +1,9 @@
 import 'dotenv/config'
 import cors from 'cors'
 import express from 'express'
+import swaggerUi from 'swagger-ui-express'
 import { connectToDatabase } from './config/db.js'
+import openApiSpec from './docs/openapi.js'
 import formRoutes from './routes/formRoutes.js'
 
 const app = express()
@@ -20,6 +22,8 @@ app.get('/', (_req, res) => res.json({
 }))
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }))
 app.use('/api/forms', formRoutes)
+app.get('/api-docs/openapi.json', (_req, res) => res.json(openApiSpec))
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiSpec))
 app.use((_req, res) => res.status(404).json({ message: 'Route not found.' }))
 
 const databaseUri = process.env.MONGODB_URI
