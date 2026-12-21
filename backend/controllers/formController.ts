@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express'
 import leoProfanity from 'leo-profanity'
 import { Form } from '../models/Form.js'
+import { notifyOwnerOnWhatsApp } from '../services/whatsapp.js'
 
 const allowedServices = new Set([
   'Architectural glass',
@@ -48,9 +49,35 @@ export async function createFormSubmission(req: Request, res: Response): Promise
 
   try {
     await Form.create({ name, email, phone, service, message })
-    res.status(201).json({ message: 'Your enquiry has been received.' })
   } catch (error) {
     console.error('Unable to save contact form submission:', error)
     res.status(500).json({ message: 'We could not save your enquiry. Please try again later.' })
+    return
+  }
+
+  try {
+    const notification = await notifyOwnerOnWhatsApp({ name, email, phone, service, message })
+    if (!notification.sent) {
+      console.warn('WhatsApp owner notification is not configured. Missing:', notification.missingVariables.join(', '))
+      res.status(202).json({
+        message: 'Your enquiry was saved, but the WhatsApp owner notification is not configured.',
+        notificationSent: false,
+      })
+      return
+    }
+
+    res.status(201).json({
+      message: 'Your enquiry was saved and WhatsApp accepted the owner notification for delivery.',
+      notificationSent: true,
+    })
+  } catch (error) {
+    console.error(
+      'WhatsApp owner notification failed:',
+      error instanceof Error ? error.message : 'Unknown error',
+    )
+    res.status(202).json({
+      message: 'Your enquiry was saved, but we could not notify the owner on WhatsApp.',
+      notificationSent: false,
+    })
   }
 }

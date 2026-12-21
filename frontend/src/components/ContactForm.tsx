@@ -8,6 +8,7 @@ export function ContactForm() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [showThankYou, setShowThankYou] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [notificationSent, setNotificationSent] = useState(false)
   const thankYouDialog = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -25,8 +26,10 @@ export function ContactForm() {
     event.preventDefault()
     setIsSubmitting(true)
     setErrorMessage(null)
+
     try {
-      await submitContactForm(form)
+      const result = await submitContactForm(form)
+      setNotificationSent(result.notificationSent)
       setForm(initialForm)
       setShowThankYou(true)
     } catch (error) {
@@ -47,7 +50,7 @@ export function ContactForm() {
         <label className="field field-full"><span>A little about your project</span><textarea maxLength={2000} name="message" onChange={(event) => updateField('message', event.target.value)} required rows={3} value={form.message} /></label>
       </div>
       <div className="form-bottom">
-        <p className="form-privacy">Your details are only used to respond to this enquiry.</p>
+        <p className="form-privacy">Your enquiry is stored securely and the owner is notified via WhatsApp.</p>
         <button className="button button-dark" disabled={isSubmitting} type="submit">{isSubmitting ? 'Sending…' : 'Send enquiry'} <span aria-hidden="true">↗</span></button>
       </div>
       {errorMessage && <p className="form-status form-status-error" role="alert">{errorMessage}</p>}
@@ -60,9 +63,13 @@ export function ContactForm() {
         ref={thankYouDialog}
       >
         <div className="thank-you-art" aria-hidden="true"><span>V</span><i /></div>
-        <p className="eyebrow">ENQUIRY RECEIVED</p>
+        <p className="eyebrow">{notificationSent ? 'ENQUIRY RECEIVED' : 'ENQUIRY SAVED'}</p>
         <h2>Thank you.<br /><em>We’ll be in touch.</em></h2>
-        <p className="thank-you-copy">Your project note is safely with our team. We look forward to hearing more about what you have in mind.</p>
+        <p className="thank-you-copy">
+          {notificationSent
+            ? 'Your enquiry was saved, and WhatsApp accepted a notification for delivery to the owner.'
+            : 'Your enquiry was saved, but the owner could not be notified on WhatsApp. Please contact them directly.'}
+        </p>
         <button className="button button-dark thank-you-close" onClick={() => thankYouDialog.current?.close()} type="button" autoFocus>
           Back to the studio <span aria-hidden="true">↗</span>
         </button>

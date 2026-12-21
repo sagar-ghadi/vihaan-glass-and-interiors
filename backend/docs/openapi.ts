@@ -85,7 +85,7 @@ const openApiSpec = {
       post: {
         tags: ['Contact enquiries'],
         summary: 'Submit a project enquiry',
-        description: 'Valid submissions are stored in MongoDB. All fields are required.',
+        description: 'Valid submissions are stored in MongoDB and sent to the owner through WhatsApp Cloud API when configured. All fields are required.',
         requestBody: {
           required: true,
           content: {
@@ -103,8 +103,12 @@ const openApiSpec = {
         },
         responses: {
           '201': {
-            description: 'Enquiry saved successfully',
-            content: { 'application/json': { schema: { $ref: '#/components/schemas/Message' }, example: { message: 'Your enquiry has been received.' } } },
+            description: 'Enquiry saved and WhatsApp accepted the owner notification',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/Message' }, example: { message: 'Your enquiry was saved and WhatsApp accepted the owner notification for delivery.', notificationSent: true } } },
+          },
+          '202': {
+            description: 'Enquiry saved, but WhatsApp notification was not sent',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/Message' }, example: { message: 'Your enquiry was saved, but the WhatsApp owner notification is not configured.', notificationSent: false } } },
           },
           '400': {
             description: 'Invalid or missing enquiry fields',
@@ -137,7 +141,10 @@ const openApiSpec = {
       Message: {
         type: 'object',
         required: ['message'],
-        properties: { message: { type: 'string' } },
+        properties: {
+          message: { type: 'string' },
+          notificationSent: { type: 'boolean', description: 'Whether WhatsApp accepted the owner notification for delivery.' },
+        },
       },
     },
   },
