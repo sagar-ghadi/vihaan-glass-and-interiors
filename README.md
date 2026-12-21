@@ -32,9 +32,24 @@ Run either side independently with `npm run dev --workspace frontend` or `npm ru
 
 ## Contact API
 
-`POST /api/forms` accepts JSON with `name`, `email`, `phone`, `service`, and `message`. The API validates the fields and saves each valid enquiry to the `FormSubmission` collection. `GET /api/health` is a simple API health check.
+`POST /api/forms` accepts JSON with `name`, `email`, `phone`, `service`, and `message`. The API validates the fields, rejects dictionary-listed profanity in the project description, and saves each valid enquiry to the `FormSubmission` collection. `GET /api/health` is a simple API health check.
 
-The frontend uses `http://localhost:5001/api` by default. To change it, set `VITE_API_URL` in `frontend/.env.local` (include the `/api` path). Set `FRONTEND_URL` in `backend/.env` to the allowed frontend origin; multiple comma-separated origins are supported.
+Interactive Swagger documentation is available at `http://localhost:5001/api-docs/` while the backend is running. The raw OpenAPI JSON is at `http://localhost:5001/api-docs/openapi.json`; its source is maintained in `backend/docs/openapi.ts`.
+
+After a valid enquiry is stored, the backend sends an owner notification through WhatsApp Cloud API. Configure the `WHATSAPP_*` values in `backend/.env`; keep the access token on the backend and never put it in frontend configuration. `WHATSAPP_PHONE_NUMBER_ID` is the Cloud API sender's ID, while `WHATSAPP_RECIPIENT_PHONE` is the owner's destination number in international digits-only format.
+
+Create and get approval for a WhatsApp template whose body is:
+
+```text
+New website enquiry
+Name: {{1}}
+Email: {{2}}
+Phone: {{3}}
+Service: {{4}}
+Message: {{5}}
+```
+
+Set the template's exact name and language in the environment, and ensure the owner has opted in to receive these notifications. A successful Cloud API response means WhatsApp accepted the notification for delivery; it does not confirm delivery or that it was read. If WhatsApp is not configured or rejects a notification, the enquiry remains saved and the API response reports that the owner notification was not sent. The frontend uses `http://localhost:5001/api` by default; to change it, set `VITE_API_URL` in `frontend/.env.local` (include the `/api` path). Set `FRONTEND_URL` in `backend/.env` to the allowed frontend origin; multiple comma-separated origins are supported.
 
 ## Production build
 
